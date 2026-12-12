@@ -45,7 +45,7 @@ Errors:
 Add the gem to your PicoRuby build configuration:
 
 ```ruby
-conf.gem github: 'bash0C7/picoruby-vision', branch: 'main'
+conf.gem github: 'minishibakobo/picoruby-vision', branch: 'main'
 ```
 
 On a macOS host build, `mrbgem.rake` runs `swift build -c release` on `ext/PicoRubyVision` and links the static library.
