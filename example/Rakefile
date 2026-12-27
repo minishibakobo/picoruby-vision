@@ -1,28 +1,37 @@
-require "shellwords"
+require "rbconfig"
+require "yaml"
 
-EXAMPLE_DIR   = __dir__
-PICORUBY_DIR  = ENV["PICORUBY_DIR"] || File.join(EXAMPLE_DIR, "picoruby")
-BUILD_DIR     = File.join(EXAMPLE_DIR, "build")
-HOST_BIN      = File.join(BUILD_DIR, "host", "bin", "picoruby-vision-example")
-CONFIG        = File.join(EXAMPLE_DIR, "build_config.rb")
-FIXTURE       = File.expand_path("../test/fixtures/sample_jp.png", EXAMPLE_DIR)
-PICORUBY_REPO = "https://github.com/picoruby/picoruby"
+EXAMPLE_DIR  = __dir__
+PICORUBY_DIR = ENV["PICORUBY_DIR"] || File.join(EXAMPLE_DIR, "picoruby")
+BUILD_DIR    = File.join(EXAMPLE_DIR, "build")
+HOST_BIN     = File.join(BUILD_DIR, "host", "bin", "picoruby-vision-example")
+CONFIG       = File.join(EXAMPLE_DIR, "build_config.rb")
+FIXTURE      = File.expand_path("../test/fixtures/sample_jp.png", EXAMPLE_DIR)
+SUBMODULES   = %w[mruby-compiler mruby-bin-mrbc picoruby-mruby/lib/mruby picoruby-machine/lib/estalloc].map { |path| "mrbgems/#{path}" }
 
 task :picoruby do
-  next if Dir.exist?(File.join(PICORUBY_DIR, ".git"))
-  sh "git", "clone", "--recursive", PICORUBY_REPO, PICORUBY_DIR
+  next if ENV["PICORUBY_DIR"]
+  locked = YAML.load_file(File.join(EXAMPLE_DIR, "..", "pico.lock"))["picoruby"]
+  git = ["git", "-C", PICORUBY_DIR]
+  sh "git", "init", "--quiet", PICORUBY_DIR unless Dir.exist?(File.join(PICORUBY_DIR, ".git"))
+  unless `git -C #{PICORUBY_DIR} rev-parse --verify --quiet HEAD`.strip == locked["revision"]
+    sh(*git, "fetch", "--quiet", "--depth", "1", locked["source"], locked["revision"])
+    sh(*git, "checkout", "--quiet", "--detach", locked["revision"])
+  end
+  sh(*git, "submodule", "update", "--quiet", "--init", "--recursive", "--depth", "1", *SUBMODULES)
 end
 
-desc "Clone picoruby (if needed) and build the single binary into example/build"
+desc "Fetch the PicoRuby that ../pico.lock names (first run) and build the single binary into example/build"
 task build: :picoruby do
-  sh({ "MRUBY_CONFIG" => CONFIG, "MRUBY_BUILD_DIR" => BUILD_DIR }, "cd #{PICORUBY_DIR.shellescape} && rake")
+  sh({ "MRUBY_CONFIG" => CONFIG, "MRUBY_BUILD_DIR" => BUILD_DIR }, RbConfig.ruby, "-S", "rake", chdir: PICORUBY_DIR)
   raise "build finished but #{HOST_BIN} is missing" unless File.executable?(HOST_BIN)
 end
 
 desc "Run the binary against the bundled Japanese text image (VISION_FACE=<image> adds a face check)"
 task :run do
   raise "Not built. Run `rake build` first." unless File.executable?(HOST_BIN)
-  out = IO.popen({ "VISION_IMAGE" => FIXTURE }, [HOST_BIN], err: [:child, :out], &:read)
+  ENV["VISION_IMAGE"] = FIXTURE
+  out = IO.popen([HOST_BIN], err: [:child, :out]) { |io| io.read }
   puts out
   raise "example did not finish with ok" unless out.lines.last&.strip == "ok"
 end

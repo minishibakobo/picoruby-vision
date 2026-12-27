@@ -1,0 +1,15 @@
+#!/bin/sh
+# swift build -c release --package-path DIR [--show-bin-path]
+set -e
+fake=$(cd "$(dirname "$0")/.." && pwd -P)
+out=$fake/../../.pico/swift
+[ "$1 $2 $3 $4" = "build -c release --package-path" ] && [ -f "$5/Package.swift" ] || { echo "fake swift: $*" >&2; exit 64; }
+name=$(basename "$5")
+if [ "$6" = --show-bin-path ]; then
+  echo "$out"
+elif [ ! "$out/lib$name.a" -nt "$fake/$name.c" ]; then
+  mkdir -p "$out"
+  cc -Wall -Werror -c "$fake/$name.c" -o "$out/$name.o"
+  rm -f "$out/lib$name.a"
+  ar rcs "$out/lib$name.a" "$out/$name.o"
+fi

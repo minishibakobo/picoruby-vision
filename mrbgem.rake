@@ -18,4 +18,9 @@ MRuby::Gem::Specification.new('picoruby-vision') do |spec|
   build.linker.libraries << package
   build.linker.flags     << "-L/usr/lib/swift"
   build.linker.flags     << "-Wl,-rpath,/usr/lib/swift"
+  # The executables are linked again only when libmruby.a is new, so an older one is removed when the glue changes
+  libmruby = build.libmruby_static
+  if File.exist?(libmruby) && File.mtime(libmruby) < File.mtime("#{lib_dir}/lib#{package}.a")
+    FileUtils.rm_f(libmruby)
+  end
 end

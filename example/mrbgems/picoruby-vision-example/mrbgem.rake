@@ -3,7 +3,7 @@ MRuby::Gem::Specification.new('picoruby-vision-example') do |spec|
   spec.author  = 'bash0C7'
   spec.summary = 'Single-binary example for picoruby-vision (app.rb embedded)'
 
-  spec.add_dependency 'mruby-compiler2'
+  spec.add_dependency 'mruby-compiler'
   spec.add_dependency 'picoruby-mruby'
   spec.add_dependency 'picoruby-env'
   spec.add_dependency 'picoruby-vision'
