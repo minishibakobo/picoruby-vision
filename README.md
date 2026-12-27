@@ -12,7 +12,7 @@ puts "#{snap[:faces].size} faces, text: #{snap[:text]}"
 
 - macOS 26 or later, or iOS 26 or later
 - Swift 6.3 toolchain (`swift build`)
-- A PicoRuby build targeting the full mruby VM (MicroRuby). mruby/c (femtoruby) is not supported.
+- PicoRuby 4.1.0 on the full mruby VM. mruby/c (femtoruby) is not supported.
 
 ## API
 
@@ -45,7 +45,7 @@ Errors:
 Add the gem to your PicoRuby build configuration:
 
 ```ruby
-conf.gem github: 'minishibakobo/picoruby-vision', branch: 'main'
+conf.gem github: 'minishibakobo/picoruby-vision', checksum_hash: '<commit of minishibakobo/picoruby-vision>'
 ```
 
 On a macOS host build, `mrbgem.rake` runs `swift build -c release` on `ext/PicoRubyVision` and links the static library.
@@ -69,14 +69,27 @@ targets:
 
 ## Try it
 
-`example/` builds a single binary against [picoruby/picoruby](https://github.com/picoruby/picoruby) with the gem from this checkout and runs it on `test/fixtures/sample_jp.png`:
+`example/` builds a single binary from the PicoRuby that `pico.lock` names and the gem of this checkout and runs it on `test/fixtures/sample_jp.png`:
 
 ```sh
 cd example
-rake            # clones picoruby into example/picoruby, builds, runs
+rake            # fetches PicoRuby into example/picoruby (first run), builds, runs
 PICORUBY_DIR=<picoruby checkout> rake
 VISION_FACE=<image with a face> rake run
 ```
+
+## Development
+
+The repository is a project of [`pico`](https://github.com/minishibakobo/picoruby-selfhost). `pico.lock` names the
+PicoRuby of the tests and of `example/`. Building it needs CRuby.
+
+```sh
+picorake test   # or rake test
+```
+
+The tests run the gem's Ruby and C code on a PicoRuby whose Swift library is a fake with the same C ABI
+(`test/fake/`), so they run on Linux too, without `swift`. What Vision and the camera give is seen only
+with `example/`, on a Mac.
 
 ## License
 

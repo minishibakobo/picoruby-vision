@@ -1,0 +1,16 @@
+# pico lock が書く。手で編集しない
+picoruby:
+  version: "4.1.0"
+  source: https://github.com/picoruby/picoruby.git
+  revision: "09dbb9d040f47916896aae265a44b62241381e14"
+wasm:
+  version: "4.1.0"
+  source: https://registry.npmjs.org/@picoruby/wasm-wasi/-/wasm-wasi-4.1.0.tgz
+  integrity: sha512-qaDXukTtzQM2d0wUjXRWrcUNP5mzywX7Grl+ilTYkt6Mv2MTLN8WzuDlZZYE3Ue2lVGccY3sbKE996vLwap9gw==
+gems:
+  picorake:
+    source: https://github.com/minishibakobo/picorake.git
+    revision: b46d1ea6fadda20aecd093066ad37ca58671a7b5
+  picoruby-picotest-parallel:
+    source: https://github.com/minishibakobo/picoruby-picotest-parallel.git
+    revision: "1c6eef44f87a1f57b16b15043717454751b6a3d1"

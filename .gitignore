@@ -1,3 +1,4 @@
-ext/PicoRubyVision/.build/
-example/picoruby/
-example/build/
+/.pico/
+/ext/PicoRubyVision/.build/
+/example/picoruby/
+/example/build/
